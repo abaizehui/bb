@@ -6,16 +6,13 @@ from ascript.android.screen import FindImages
 
 # 导入HID硬件封装
 
-from .hid_helper import HID点击, HID滑动, HID返回, HID输入文本, HID清空输入框, HID粘贴
-from .live_tag import 直播间点赞, 直播间评论, 直播间小手柄, 检测直播间弹窗并关闭
-from .ks_common import 随机滑动视频, 点击首页, 返回精选页, 返回精选页不点击, 生成随机数, 适配横坐标, 适配顶部纵坐标, 适配点击, 适配滑动, 适配横向偏移, 获取图片坐标, 点击搜索框, 搜索关键字, 搜索页菜单坐标,搜索页菜单, 检测推荐页弹窗
+from .hid_helper import HID点击, HID输入文本, HID清空输入框
+from .ks_common import 随机滑动视频, 点击首页, 返回精选页不点击, 生成随机数, 适配横坐标, 适配顶部纵坐标, 适配点击, 适配滑动, 适配横向偏移, 获取图片坐标, 点击搜索框, 搜索关键字, 搜索页菜单
 
 
 
 import random
-import re
 import time
-import json
 
 def 检测分享弹窗():
     fenxiang = 获取图片坐标("分享给朋友.png")

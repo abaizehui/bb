@@ -2,18 +2,13 @@ from ascript.android.system import R
 from ascript.android.screen import Ocr
 from ascript.android.screen import FindImages
 from ascript.android.system import Device
-from .hid_helper import HID点击, HID滑动, HID返回, HID输入文本, HID清空输入框, HID粘贴
-from .ks_common import 随机滑动视频, 点击首页, 返回精选页, 返回精选页不点击, 生成随机数, 适配横坐标, 适配偏移纵坐标, 适配顶部纵坐标, 适配区域, 适配点击, 适配滑动, 获取图片坐标, 点击搜索框, 搜索关键字, 搜索页菜单坐标,搜索页菜单
+from .hid_helper import HID点击, HID返回
+from .ks_common import 随机滑动视频, 点击首页, 生成随机数, 适配横坐标, 适配偏移纵坐标, 适配顶部纵坐标, 适配区域, 适配点击, 适配滑动
 
 
-import random
-import re
 import time
-import json
 
 MAX_BACK_RETURN_PAGE = 12
-MAX_RETRY_CLICK_SEARCH = 8
-MAX_SLIDE_MENU = 5
 IMG_CONFIDENCE = 0.95
 CONTENT_IMG_CONFIDENCE = 0.8
 OCR_CONFIDENCE = 0.7
@@ -40,7 +35,7 @@ MAX_单轮连广 = 15
 
 def 检测弹窗():
     print("检测任务中心弹窗")
-    for a in range(3):
+    for _ in range(3):
         time.sleep(1)
         tankuang = FindImages.find_template(R.img("任务中心弹框关闭按钮.png"), rect=适配区域(200, 211, 1080, 786), confidence=IMG_CONFIDENCE)
         if tankuang:
@@ -149,20 +144,6 @@ def 判断当前内容类别(开启任务):
     return None, None
 
 
-def 检测分享弹窗():
-    print("检测分享弹窗")
-    for name in ("分享给朋友.png", "自动上滑.png", "更多播放设置.png"):
-        pos = 获取图片坐标(name)
-        if pos:
-            x = 生成随机数(250, 800)
-            y = 生成随机数(400, 800)
-            print(f"关闭分享弹窗:{name} 点击:({x},{y})")
-            适配点击(x, y)
-            time.sleep(生成随机数(1, 2))
-            return
-    print("未发现分享弹窗")
-
-
 def 开包短剧逻辑(坐标):
     等待秒 = 生成随机数(30, 50)
     print(f"进入短剧，先等待{等待秒}秒")
@@ -223,7 +204,7 @@ def 开包短剧逻辑(坐标):
     return 返回金币页()
 
 
-def 开包小说逻辑(坐标):
+def 开包小说逻辑():
     print(f"进入小说，标识:{内容标识图['小说']}，具体步骤后续补充")
     return False
 
@@ -236,7 +217,7 @@ def 是否转化购物():
     return 转化
 
 
-def 开包购物逻辑(坐标):
+def 开包购物逻辑():
     from .gouwu_tag import 开包购物操作
     from .live_tag import 检测直播间弹窗并关闭
     print("进入购物，检测是否为购物直播间")
@@ -464,9 +445,9 @@ def 执行选中类别(类别, 坐标):
     if 类别 == "短剧":
         return 开包短剧逻辑(坐标)
     if 类别 == "小说":
-        return 开包小说逻辑(坐标)
+        return 开包小说逻辑()
     if 类别 == "购物":
-        return 开包购物逻辑(坐标)
+        return 开包购物逻辑()
     print(f"未知开包类别:{类别}")
     return False
 
@@ -626,7 +607,6 @@ def 开包启动(global_name, global_timeout, ksVersion):
         print("开启任务为空，不执行开包")
         return False
     print(f"开包启动，设定运行:{global_name},运行时长:{global_timeout}轮,版本:{ksVersion}")
-    global_start = time.time()
     print("开包启动等待")
     time.sleep(生成随机数(5, 10))
     print("点击首页")

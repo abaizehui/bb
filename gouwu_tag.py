@@ -5,21 +5,32 @@ from ascript.android.screen import FindImages
 
 # 导入HID硬件封装
 
-from .hid_helper import HID点击, HID滑动, HID返回, HID输入文本, HID清空输入框, HID粘贴
-from .live_tag import 直播间小手柄, 检测直播间弹窗并关闭, 检测是否在直播间
-from .ks_common import 点击首页, 返回精选页, 返回精选页不点击, 生成随机数, 适配横坐标, 适配偏移纵坐标, 适配顶部纵坐标, 适配区域, 适配点击, 适配滑动, 适配横向偏移, 适配纵向偏移, 获取图片坐标, 点击搜索框, 搜索关键字, \
-    搜索页菜单坐标, 搜索页菜单, 检测推荐页弹窗
+from .hid_helper import HID点击, HID返回, HID输入文本, HID清空输入框, HID粘贴
+from .live_tag import 检测直播间弹窗并关闭
+from .ks_common import (
+    点击首页,
+    返回精选页不点击,
+    生成随机数,
+    适配横坐标,
+    适配偏移纵坐标,
+    适配顶部纵坐标,
+    适配区域,
+    适配点击,
+    适配滑动,
+    适配横向偏移,
+    适配纵向偏移,
+    获取图片坐标,
+    点击搜索框,
+    搜索关键字,
+    搜索页菜单,
+    检测推荐页弹窗,
+)
 
 import random
-import re
 import time
-import json
 
 OCR_CONFIDENCE_HIGH = 0.7
 
-disp = Device.display()
-W = disp.widthPixels
-H = disp.heightPixels
 
 
 def randomUniform(min, max):
@@ -69,18 +80,7 @@ def 检测抢好物坐标():
     return FindImages.find_template(R.img("购物抢好物.png"), scale_range=[0.8, 1.2], confidence=0.8)
 
 
-def 检测立即购买坐标():
-    return FindImages.find_template(R.img("购物立即购买.png"), scale_range=[0.8, 1.2], confidence=0.8)
-
-
-def 检测了解详情坐标():
-    return FindImages.find_template(R.img("购物了解详情.png"), scale_range=[0.8, 1.2], confidence=0.8)
-
-
 def 检测标签(name):
-    disp = Device.display()
-    w = disp.widthPixels
-    h = disp.heightPixels
     try:
         Ocr.set_engine("paddle")
         res = Ocr.find(name, rect=适配区域(7,1534,1004,2235), mode=None, binary=-1, confidence=OCR_CONFIDENCE_HIGH, image=None)
@@ -106,7 +106,7 @@ def 返回视频页():
 
 def 随机滑动视频():
     count = 生成随机数(4, 6)
-    for i in range(count):
+    for _ in range(count):
         time.sleep(生成随机数(3, 6))
         适配滑动(400 + 生成随机数(-8, 8), 2000 + 生成随机数(-8, 8), 500 + 生成随机数(-8, 8), 700 + 生成随机数(-8, 8),
                 生成随机数(1200, 1500))
@@ -115,7 +115,7 @@ def 随机滑动视频():
 def 直播间点赞():
     count = 生成随机数(130, 160)
     print(f"直播间点赞数量：{count / 2}")
-    for i in range(count):
+    for _ in range(count):
         time.sleep(randomUniform(0.03, 0.06))
         适配点击(生成随机数(300, 700), 生成随机数(700, 1000), 打印=False)
     print("直播间点赞数量完成")
@@ -137,7 +137,7 @@ def 获取广告坐标():
     return None
 
 
-def 直播间评论(target_text):
+def 直播间评论():
     res = None
     sangedian = FindImages.find_template(R.img("直播间三个点按钮.png"), rect=适配区域(0, 2220, 150, 2350), confidence=0.7)
     if sangedian:
@@ -179,7 +179,7 @@ def drama_name_list(drama_raw):
     return drama_list
 
 
-def 购物直播间操作(global_start_ts, global_timeout_sec):
+def 购物直播间操作():
     count = 生成随机数(2, 3)
     print(f"---进入直播间:循环操作：{count}次")
     for i in range(count):
@@ -196,7 +196,8 @@ def 购物直播间操作(global_start_ts, global_timeout_sec):
                    "优惠力度挺大啊"]
         one = random.choice(pinglun)
         time.sleep(生成随机数(3, 5))
-        直播间评论(HID输入文本(one))
+        HID输入文本(one)
+        直播间评论()
         time.sleep(生成随机数(60, 100))
         检测直播间礼物盒()
         打开小黄车()
@@ -343,7 +344,7 @@ def 搜索页购物操作(global_start_ts, global_timeout_sec):
         if qianghaowu:
             time.sleep(生成随机数(1, 2))
             HID点击(qianghaowu["center_x"], qianghaowu["center_y"])
-            购物直播间操作(global_start_ts, global_timeout_sec)
+            购物直播间操作()
             time.sleep(生成随机数(3, 5))
             返回视频页()
 
@@ -387,7 +388,7 @@ def 推荐页观看购物视频(name, global_start_ts, global_timeout_sec):
             print(f"已到达设定总时长 {global_timeout_sec}s，退出推荐页刷视频")
             break
         检测推荐页弹窗()
-        zhibojian = 目标购物直播间(name, global_start_ts, global_timeout_sec)
+        zhibojian = 目标购物直播间(name)
         if zhibojian:
             time.sleep(生成随机数(5, 10))
             返回精选页不点击()
@@ -398,7 +399,7 @@ def 推荐页观看购物视频(name, global_start_ts, global_timeout_sec):
     print("推荐页购物视频完毕")
 
 
-def 目标购物直播间(name, global_start_ts, global_timeout_sec):
+def 目标购物直播间(name):
     disp = Device.display()
     w = disp.widthPixels
     h = disp.heightPixels
@@ -411,7 +412,7 @@ def 目标购物直播间(name, global_start_ts, global_timeout_sec):
                 time.sleep(生成随机数(1, 2))
                 HID点击(qianghaowu["center_x"], qianghaowu["center_y"])
                 print(f"观看推荐页购物直播间:{tag}")
-                购物直播间操作(global_start_ts, global_timeout_sec)
+                购物直播间操作()
                 return True
             faquan = FindImages.find_template(R.img("购物直播发券.png"), rect=适配区域(843, 893, 1080, 1339), confidence=0.7)
             if faquan:
@@ -420,7 +421,7 @@ def 目标购物直播间(name, global_start_ts, global_timeout_sec):
                 print(f"点击发券:({faquan['center_x']},{faquan['center_y'] + 偏移y}) 分辨率{w}x{h}")
                 HID点击(faquan["center_x"], faquan["center_y"] + 偏移y)
                 print(f"观看推荐页购物直播间:{tag}")
-                购物直播间操作(global_start_ts, global_timeout_sec)
+                购物直播间操作()
                 return True
             choujiang = FindImages.find_template(R.img("购物直播抽奖.png"), rect=适配区域(843, 893, 1080, 1339), confidence=0.7)
             if choujiang:
@@ -429,7 +430,7 @@ def 目标购物直播间(name, global_start_ts, global_timeout_sec):
                 print(f"点击抽奖:({choujiang['center_x']},{choujiang['center_y'] + 偏移y}) 分辨率{w}x{h}")
                 HID点击(choujiang["center_x"], choujiang["center_y"] + 偏移y)
                 print(f"观看推荐页购物直播间:{tag}")
-                购物直播间操作(global_start_ts, global_timeout_sec)
+                购物直播间操作()
                 return True
 
             dachu = FindImages.find_template(R.img("购物双11大促.png"), rect=适配区域(843, 893, 1080, 1339), confidence=0.7)
@@ -439,7 +440,7 @@ def 目标购物直播间(name, global_start_ts, global_timeout_sec):
                 print(f"点击大促:({dachu['center_x']},{dachu['center_y'] + 偏移y}) 分辨率{w}x{h}")
                 HID点击(dachu["center_x"], dachu["center_y"] + 偏移y)
                 print(f"观看推荐页购物直播间:{tag}")
-                购物直播间操作(global_start_ts, global_timeout_sec)
+                购物直播间操作()
                 return True
 
             zhibojian = FindImages.find_template(R.img("购物点击进入直播间.png"), rect=适配区域(203, 1384, 927, 1697),confidence=0.7)
@@ -447,28 +448,28 @@ def 目标购物直播间(name, global_start_ts, global_timeout_sec):
                 time.sleep(生成随机数(1, 2))
                 HID点击(zhibojian["center_x"], zhibojian["center_y"])
                 print(f"观看推荐页购物直播间:{tag}")
-                购物直播间操作(global_start_ts, global_timeout_sec)
+                购物直播间操作()
                 return True
             zhibojian1 = FindImages.find_template(R.img("购物点击进入直播间1.png"), rect=适配区域(203, 1384, 927, 1697),confidence=0.7)
             if zhibojian1:
                 time.sleep(生成随机数(1, 2))
                 HID点击(zhibojian1["center_x"], zhibojian1["center_y"])
                 print(f"观看推荐页购物直播间:{tag}")
-                购物直播间操作(global_start_ts, global_timeout_sec)
+                购物直播间操作()
                 return True
             maihuo = FindImages.find_template(R.img("购物旗舰店卖货.png"),rect=适配区域(0,1500,391,1842),confidence=0.7)
             if maihuo:
                 time.sleep(生成随机数(1, 2))
                 HID点击(maihuo["center_x"], maihuo["center_y"])
                 print(f"观看推荐页购物直播间:{tag}")
-                购物直播间操作(global_start_ts, global_timeout_sec)
+                购物直播间操作()
                 return True
             maihuo1 = FindImages.find_template(R.img("购物品牌店卖货.png"),rect=适配区域(0,1500,391,1842),confidence=0.7)
             if maihuo1:
                 time.sleep(生成随机数(1, 2))
                 HID点击(maihuo1["center_x"], maihuo1["center_y"])
                 print(f"观看推荐页购物直播间:{tag}")
-                购物直播间操作(global_start_ts, global_timeout_sec)
+                购物直播间操作()
                 return True
     return False
 
@@ -501,7 +502,8 @@ def 开包购物操作():
     pinglun = ["主播辛苦了", "一直用你家产品", "用了好久了就是好用", "真的很好用", "支持支持支持主播", "优惠力度挺大啊"]
     one = random.choice(pinglun)
     time.sleep(生成随机数(3, 5))
-    直播间评论(HID输入文本(one))
+    HID输入文本(one)
+    直播间评论()
     time.sleep(生成随机数(20, 30))
     检测直播间礼物盒()
     打开小黄车()

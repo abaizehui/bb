@@ -6,19 +6,11 @@ from .business_run import 执行业务流程
 from .hid_helper import 设置连接模式
 
 import json
-import time
-import random
 import threading
 
-# 全局配置变量
-g_config = None
 g_flow_lock = threading.Lock()
 
-def randomArea(min, max):
-    return random.randint(min, max)
-
 def tunnel(key: str, value: str):
-    global g_config
     if key != "receive_config":
         return
 
@@ -27,12 +19,12 @@ def tunnel(key: str, value: str):
         return
 
     try:
-        g_config = json.loads(value)
-        connectMode = g_config['connectMode']
+        config = json.loads(value)
+        connectMode = config['connectMode']
         # 设置HID模式 蓝牙/OTG
         设置连接模式(connectMode)
         # 交给专门文件执行业务
-        执行业务流程(g_config)
+        执行业务流程(config)
     except Exception as e:
         print("解析配置异常：", e)
     finally:

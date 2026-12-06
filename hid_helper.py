@@ -2,7 +2,6 @@
 from ascript.android.system import R
 from ascript.android.screen import FindImages
 from ascript.android.system import Device
-from ascript.android.screen import Ocr
 from .coord import 适配区域, 适配点
 
 import time
@@ -257,7 +256,7 @@ def HID清理后台():
 def HID输入文本(text, retry=5):
     """仅写入剪贴板并校验；只在输入框激活状态调用"""
     from airscript.system import Clipboard
-    for attempt in range(retry):
+    for _ in range(retry):
         if not 确保蓝牙可用("HID输入文本"):
             return False
         Clipboard.put(text)

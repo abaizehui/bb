@@ -6,20 +6,17 @@ from ascript.android.screen import FindImages
 
 # 导入HID硬件封装
 
-from .hid_helper import HID点击, HID滑动, HID返回, HID输入文本, HID清空输入框, HID粘贴
+from .hid_helper import HID点击, HID返回, HID输入文本, HID清空输入框
 from .live_tag import 直播间点赞, 直播间评论, 直播间小手柄, 检测直播间弹窗并关闭
-from .ks_common import 随机滑动视频, 点击首页, 返回精选页, 返回精选页不点击, 生成随机数, 适配区域, 适配点击, 适配滑动, 适配横向偏移, 获取图片坐标, 获取彩色图片坐标, 点击搜索框, 搜索关键字, 搜索页菜单坐标,搜索页菜单, 检测推荐页弹窗
+from .ks_common import 随机滑动视频, 点击首页, 返回精选页不点击, 生成随机数, 适配区域, 适配滑动, 适配横向偏移, 获取图片坐标, 点击搜索框, 搜索关键字, 搜索页菜单坐标, 搜索页菜单
 
 
 import random
 import time
 
 MAX_BACK_RETURN_PAGE = 5
-MAX_RETRY_BACK_LIVE_PAGE = 5
 OCR_CONFIDENCE_HIGH = 0.8
-OCR_CONFIDENCE_MID = 0.8
 IMG_CONFIDENCE = 0.7
-POP_IMG_CONFIDENCE = 0.8
 
 def 检测标签(name):
     try:
@@ -163,7 +160,8 @@ def 进入直播间(count):
             pinglun = ["主播辛苦了", "不错不错不错", "技术主播好厉害", "厉害了我的哥", "支持支持支持主播", "我来下载了"]
             one = random.choice(pinglun)
             time.sleep(生成随机数(3,5))
-            直播间评论(HID输入文本(one))
+            HID输入文本(one)
+            直播间评论()
             time.sleep(生成随机数(10,20))
             检测直播间弹窗并关闭()
             直播间小手柄()
@@ -203,7 +201,7 @@ def 连续关闭免广(次数):
 
 def 阅读小说(global_start_ts, global_timeout_sec):
     count = 生成随机数(10, 15)
-    for i in range(count):
+    for _ in range(count):
         if time.time() - global_start_ts >= global_timeout_sec:
             print(f"【搜索页小说阅读结束】")
             return
@@ -236,9 +234,8 @@ def 搜索页阅读操作(global_start_ts, global_timeout_sec):
             time.sleep(生成随机数(5, 10))
             HID点击(guanggao["center_x"] - 适配横向偏移(生成随机数(50, 100)), guanggao["center_y"])
             count = 生成随机数(5,8)
-            for i in range(count):
+            for _ in range(count):
                 time.sleep(生成随机数(2, 3))
-                mianfeiyuedu = None
                 yuedu = FindImages.find_template(R.img("搜索页小说免费阅读.png"), scale_range=[0.8, 1.2], confidence=IMG_CONFIDENCE)
                 if yuedu:
                     HID点击(yuedu["center_x"], yuedu["center_y"])

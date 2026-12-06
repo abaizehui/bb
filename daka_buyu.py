@@ -1,29 +1,9 @@
-# 导入系统资源模块
-from ascript.android.system import R
-# 导入图色检索模块
-from ascript.android import screen
-
-#导入设备
-from ascript.android.system import Device
-#系统资源
-from ascript.android import system
-from ascript.android.screen import Ocr
-
-import cv2
-from ascript.android.system import R
-from ascript.android.screen.gp_tasks import CvFontLib
-from ascript.android.screen import FindImages
-from ascript.android.ui import Dialog
-from ascript.android.system import KeyValue # 将数据存储在本地
-from ascript.android.ui import WebWindow
-from .hid_helper import HID点击,HID滑动,HID清理后台,HID输入文本,HID粘贴,HID清空输入框
+from ascript.android.screen import FindImages, Ocr
+from ascript.android.system import Device, KeyValue, R
+from .hid_helper import HID点击, HID输入文本, HID粘贴, HID清空输入框
 from .ks_common import 适配横屏区域, 适配横屏点击, 适配横屏滑动, 适配横屏点
 
-import random
-import cv2
-import re
 import time
-import json
 
 def 捕鱼大咖启动(global_timeout_sec,duihuanma=''):
     #KeyValue.remove('zidong_button')
@@ -54,7 +34,6 @@ def 捕鱼大咖启动(global_timeout_sec,duihuanma=''):
             nums=nums+1
             if nums % 4 == 0:
                 活动处理()
-            current_time = time.time()
             # 如果当前时间大于等于结束时间，则退出循环并返回
             if time.time() - global_start_ts >= global_timeout_sec:
                 print("捕鱼大咖结束")
@@ -131,15 +110,6 @@ def 弹窗关闭():
             print("弹窗关闭：",res["center_x"], res["center_y"], res["confidence"])
             HID点击(res["center_x"], res["center_y"])
             time.sleep(1)
-
-def 移出房间():
-    res = Ocr.paddleocr(pattern=r"移出房间")
-    if res:
-        for r in res:
-            print("移出房间：", r)
-            文字点击("确定")
-            time.sleep(5)
-            首页()
 
 def 任意位置点击():
     res = Ocr.paddleocr(pattern=r"点击任意位置继续")

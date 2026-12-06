@@ -3,22 +3,16 @@ from ascript.android.system import R
 from ascript.android.system import Device
 from ascript.android.screen import Ocr
 from ascript.android.screen import FindImages
-from .hid_helper import HID点击, HID滑动, HID输入文本
-from .ks_common import 点击首页, 随机滑动视频, 返回精选页, 返回精选页不点击, 生成随机数, 适配区域, 适配点击, 适配滑动, 获取图片坐标, 检测推荐页弹窗
+from .hid_helper import HID点击, HID输入文本
+from .ks_common import 点击首页, 随机滑动视频, 返回精选页不点击, 生成随机数, 适配点击, 适配滑动, 获取图片坐标, 检测推荐页弹窗
 
 from .live_tag import 直播间点赞, 直播间评论, 直播间小手柄, 检测直播间弹窗并关闭, 检测是否在直播间
 import random
-import re
 import time
-import json
 
-MAX_BACK_RETURN_PAGE = 12
 OCR_CONFIDENCE_HIGH = 0.7
 IMG_CONFIDENCE = 0.7
 
-disp = Device.display()
-W = disp.widthPixels
-H = disp.heightPixels
 
 #直播间分组配置，集中管理，后续新增分组只改这里
 LIVE_GROUP_CONFIG = {
@@ -188,7 +182,8 @@ def 推荐页观看直播(name):
         pinglun = ["主播辛苦了", "不错不错不错", "技术主播好厉害", "厉害了我的哥", "支持支持支持主播", "主播太猛了"]
         one = random.choice(pinglun)
         time.sleep(生成随机数(3,5))
-        直播间评论(HID输入文本(one))
+        HID输入文本(one)
+        直播间评论()
         time.sleep(生成随机数(60,100))
         检测直播间弹窗并关闭()
         直播间小手柄()

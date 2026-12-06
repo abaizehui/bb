@@ -2,21 +2,16 @@
 from ascript.android.system import R
 from ascript.android.screen import Ocr
 from ascript.android.screen import FindImages
-from ascript.android.system import Device
 
 # 导入HID硬件封装
-from .hid_helper import HID点击, HID滑动, HID返回, HID输入文本, HID清空输入框, HID粘贴
-from .ks_common import 随机滑动视频, 点击首页, 返回精选页, 返回精选页不点击, 生成随机数, 适配区域, 适配点击, 适配滑动, 适配横向偏移, 获取图片坐标, 点击搜索框, 搜索关键字, 搜索页菜单坐标,搜索页菜单
+from .hid_helper import HID点击, HID返回, HID输入文本, HID清空输入框, HID粘贴
+from .ks_common import 随机滑动视频, 点击首页, 返回精选页不点击, 生成随机数, 适配区域, 适配点击, 适配滑动, 适配横向偏移, 获取图片坐标, 点击搜索框, 搜索关键字, 搜索页菜单坐标, 搜索页菜单
 
 import random
-import re
 import time
-import json
 
-MAX_RETRY_CLICK_SEARCH = 8
 MAX_RETRY_BACK_LIVE_PAGE = 10
 OCR_CONFIDENCE_HIGH = 0.8
-OCR_CONFIDENCE_MID = 0.8
 IMG_CONFIDENCE = 0.8
 POP_IMG_CONFIDENCE = 0.8
 
@@ -25,33 +20,13 @@ def randomUniform(min, max):
     return round(random.uniform(min, max), 2)
 
 
-def 概率(name, rate=10):
-    hit = random.randint(1, 100) <= rate
-    print(f"{name},是否命中:{hit}")
-    return hit
-
-def 检测推荐页弹窗():
-    for a in range(3):
-        time.sleep(生成随机数(2, 2))
-        tankuang = 获取图片坐标("推荐页弹窗关闭按钮.png")
-        if tankuang:
-            print(f"关闭弹窗")
-            HID点击(tankuang["center_x"], tankuang["center_y"])
-            return True
-        tankuang1 = 获取图片坐标("推荐页弹窗关闭按钮1.png")
-        if tankuang1:
-            print(f"关闭弹窗")
-            HID点击(tankuang1["center_x"], tankuang1["center_y"])
-            return True
-    return False
-
 def 检测目标直播间(name):
     Ocr.set_engine("paddle")
     res = Ocr.find(name, rect=适配区域(13, 6, 710, 314), mode=None, binary=-1, confidence=OCR_CONFIDENCE_HIGH, image=None)
     return bool(res)
 
 def 连续滑动(x1, y1, x2, y2, count=3):
-    for i in range(count):
+    for _ in range(count):
         sx1 = x1 + 生成随机数(10,30)
         sy1 = y1 + 生成随机数(10,30)
         sx2 = x2 + 生成随机数(20,40)
@@ -121,12 +96,12 @@ def 检测是否在直播间():
 def 直播间点赞():
     count = 生成随机数(130,160)
     print(f"直播间点赞数量：{count/2}")
-    for i in range(count):
+    for _ in range(count):
         time.sleep(randomUniform(0.03,0.06))
         适配点击(生成随机数(80,380), 生成随机数(560,880), 打印=False)
     print("直播间点赞数量完成")
 
-def 直播间评论(target_text):
+def 直播间评论():
     res = None
     fenxiang = FindImages.find_template(R.img("直播间三个点按钮.png"), rect=适配区域(0, 2220, 150, 2350), confidence=0.7)
     if fenxiang:
@@ -158,7 +133,7 @@ def 直播间评论(target_text):
     return False
 
 def 点击小手柄():
-    for a in range(3):
+    for _ in range(3):
         time.sleep(1)
         shoubing = FindImages.find_template(R.img("直播间小手柄按钮.png"), scale_range=[0.8, 1.2], confidence=IMG_CONFIDENCE)
         if shoubing:
@@ -180,7 +155,7 @@ def 直播间小手柄():
         if yingyong:
             连续滑动(1000, 1000, 130, 830)
         time.sleep(生成随机数(5, 10))
-        for a in range(3):
+        for _ in range(3):
             time.sleep(生成随机数(2, 3))
             检测直播间弹窗并关闭()
         return True
@@ -205,7 +180,8 @@ def 进入直播间(name):
             pinglun = ["主播辛苦了", "不错不错不错", "技术主播好厉害", "厉害了我的哥", "支持支持支持主播", "我来下载了"]
             one = random.choice(pinglun)
             time.sleep(生成随机数(3,5))
-            直播间评论(HID输入文本(one))
+            HID输入文本(one)
+            直播间评论()
             time.sleep(生成随机数(60,100))
             检测直播间弹窗并关闭()
             直播间小手柄()

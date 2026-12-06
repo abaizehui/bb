@@ -9,7 +9,7 @@ from .lele_buyu import 乐乐捕鱼启动
 from .daka_buyu import 捕鱼大咖启动
 from .kaibao import 开包启动
 
-from .hid_helper import HID清理后台, HID滑动
+from .hid_helper import HID清理后台
 
 import time
 import random

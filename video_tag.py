@@ -1,22 +1,10 @@
-from ascript.android.system import R
-from ascript.android.screen import Ocr
-from ascript.android.screen import FindImages
-from ascript.android.system import Device
-from .hid_helper import HID点击, HID滑动, HID返回, HID输入文本, HID清空输入框, HID粘贴
-from .ks_common import 随机滑动视频, 点击首页, 返回精选页, 返回精选页不点击, 生成随机数, 适配点击, 适配滑动, 获取图片坐标, 点击搜索框, 搜索关键字, 搜索页菜单坐标,搜索页菜单, 检测推荐页弹窗
+from .hid_helper import HID点击, HID输入文本, HID清空输入框
+from .ks_common import 随机滑动视频, 点击首页, 返回精选页不点击, 生成随机数, 适配点击, 适配滑动, 获取图片坐标, 点击搜索框, 搜索关键字, 搜索页菜单
 
 
 import random
-import re
 import time
-import json
 
-MAX_BACK_RETURN_PAGE = 12
-MAX_RETRY_CLICK_SEARCH = 8
-MAX_SLIDE_MENU = 5
-OCR_CONFIDENCE_HIGH = 0.9
-OCR_CONFIDENCE_MID = 0.8
-IMG_CONFIDENCE = 0.9
 
 def 概率(name, rate=10):
     hit = random.randint(1, 100) <= rate

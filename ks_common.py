@@ -4,17 +4,14 @@ from ascript.android.system import Device
 from ascript.android.screen import FindImages
 # 导入HID硬件封装
 from .hid_helper import HID点击, HID滑动, HID返回, HID输入文本, HID粘贴, HID清空输入框
-from .coord import 适配横坐标, 适配偏移纵坐标, 适配底部纵坐标, 适配顶部纵坐标, 取分辨率, 适配纵坐标, 适配点, 适配区域, 适配横向偏移, 适配纵向偏移, 适配横屏横坐标, 适配横屏纵坐标, 适配横屏点, 适配横屏区域
+from .coord import 适配横坐标, 适配偏移纵坐标, 适配底部纵坐标, 适配顶部纵坐标, 取分辨率, 适配点, 适配区域, 适配横向偏移, 适配纵向偏移, 适配横屏点, 适配横屏区域
 import random
 import time
 
 MAX_BACK_RETURN_PAGE = 5
-MAX_RETRY_CLICK_SEARCH = 15
-MAX_RETRY_BACK_LIVE_PAGE = 10
 MAX_SLIDE_MENU = 5
 OCR_CONFIDENCE = 0.7
 IMG_CONFIDENCE = 0.8
-POP_IMG_CONFIDENCE = 0.8
 
 
 def 生成随机数(min_val, max_val):
@@ -62,11 +59,6 @@ def 获取图片坐标(name, scale_range=None):
     print(f"获取图片坐标--名字：{name}--坐标：{res}")
     return res
 
-def 获取彩色图片坐标(name):
-    res = FindImages.find_template(R.img(name), confidence=IMG_CONFIDENCE, rgb=True)
-    print(f"获取彩色图片坐标--名字：{name}--坐标：{res}")
-    return res
-
 def 点击搜索框():
     disp = Device.display()
     w = disp.widthPixels
@@ -84,7 +76,7 @@ def 点击搜索框():
 
 
 def 检测推荐页弹窗():
-    for a in range(3):
+    for _ in range(3):
         time.sleep(生成随机数(2, 2))
         tankuang = 获取图片坐标("推荐页弹窗关闭按钮.png")
         if tankuang:
@@ -165,7 +157,7 @@ def 搜索页菜单(name):
 
 def 随机滑动视频():
     count = 生成随机数(3,5)
-    for i in range(count):
+    for _ in range(count):
         time.sleep(生成随机数(5, 10))
         适配滑动(500 + 生成随机数(-8, 8), 1500 + 生成随机数(-8, 8), 600 + 生成随机数(-8, 8), 700 + 生成随机数(-8, 8), 生成随机数(800, 1000))
 
@@ -199,34 +191,6 @@ def 点击首页(版本):
             HID点击(jingxuan["center_x"], jingxuan["center_y"])
             time.sleep(生成随机数(1, 2))
     return True
-
-
-def 返回精选页():
-    back_cnt = 0
-    while back_cnt < MAX_BACK_RETURN_PAGE:
-        jingxuanye = FindImages.find_template(R.img("正版精选页.png"),rect=适配区域(0, 2157, 1067, 2400), scale_range=[0.8, 1.2], confidence=IMG_CONFIDENCE)
-        if jingxuanye:
-            print(f"返回到精选页坐标:{jingxuanye}")
-            HID点击(jingxuanye["center_x"], jingxuanye["center_y"])
-            return True
-
-        shouye = FindImages.find_template(R.img("极速版首页.png"),rect=适配区域(0, 2157, 1067, 2400), scale_range=[0.8, 1.2], confidence=IMG_CONFIDENCE)
-        if shouye:
-            time.sleep(生成随机数(1, 2))
-            HID点击(shouye["center_x"], shouye["center_y"])
-            return True
-        shouye1 = FindImages.find_template(R.img("极速版首页1.png"),rect=适配区域(0, 2157, 1067, 2400), scale_range=[0.8, 1.2], confidence=IMG_CONFIDENCE)
-        if shouye1:
-            time.sleep(生成随机数(1, 2))
-            HID点击(shouye1["center_x"], shouye1["center_y"])
-            time.sleep(生成随机数(1, 2))
-            return True
-        print(f"返回精选页：第{back_cnt + 1}/{MAX_BACK_RETURN_PAGE}次未识别到底部精选，按返回")
-        HID返回()
-        back_cnt += 1
-        time.sleep(生成随机数(2, 3))
-    print(f"返回精选页：回退{MAX_BACK_RETURN_PAGE}次仍然失败，页面异常")
-    return False
 
 
 def 返回精选页不点击():
