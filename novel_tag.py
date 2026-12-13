@@ -1,14 +1,15 @@
 # novel_tag.py 小说标签
 
 from ascript.android.system import R
-from ascript.android.screen import Ocr
+from .ocr_common import 精准查找文字
 from ascript.android.screen import FindImages
 
 # 导入HID硬件封装
 
-from .hid_helper import HID点击, HID返回, HID输入文本, HID清空输入框
+from .hid_helper import HID点击, HID返回, HID输入文本, HID清空输入框, 适配滑动
 from .live_tag import 直播间点赞, 直播间评论, 直播间小手柄, 检测直播间弹窗并关闭
-from .ks_common import 随机滑动视频, 点击首页, 返回精选页不点击, 生成随机数, 适配区域, 适配滑动, 适配横向偏移, 获取图片坐标, 点击搜索框, 搜索关键字, 搜索页菜单坐标, 搜索页菜单
+from .ks_common import 随机滑动视频, 点击首页, 返回精选页不点击, 生成随机数, 获取图片坐标, 点击搜索框, 搜索关键字, 搜索页菜单坐标, 搜索页菜单
+from .resolution_common import 适配区域, 适配横向偏移
 
 
 import random
@@ -20,8 +21,7 @@ IMG_CONFIDENCE = 0.7
 
 def 检测标签(name):
     try:
-        Ocr.set_engine("paddle")
-        res = Ocr.find(name, rect=适配区域(63, 330, 1036, 2041), mode=None, binary=-1, confidence=OCR_CONFIDENCE_HIGH, image=None)
+        res = 精准查找文字(name, rect=适配区域(63, 330, 1036, 2041), confidence=OCR_CONFIDENCE_HIGH)
     except Exception as e:
         print(f"OCR检测标签异常 {name}, err:{e}")
         return False
@@ -275,7 +275,8 @@ def 搜索页小说(drama_name, global_timeout_sec, ksVersion):
     print(f"搜索页小说标签启动，设定总运行时长:{global_timeout_sec}秒")
     global_start = time.time()
     time.sleep(生成随机数(5, 10))
-    点击首页(ksVersion)
+    if not 点击首页(ksVersion):
+        return False
     time.sleep(生成随机数(3, 5))
     随机滑动视频()
     time.sleep(生成随机数(3, 5))
@@ -283,15 +284,18 @@ def 搜索页小说(drama_name, global_timeout_sec, ksVersion):
     name = random.choice(drama_name_list(drama_name))
     HID输入文本(name)
     time.sleep(生成随机数(2, 3))
-    点击搜索框()
+    if not 点击搜索框():
+        return False
     time.sleep(生成随机数(2, 3))
-    搜索关键字(name)
+    if not 搜索关键字(name):
+        return False
     time.sleep(生成随机数(3, 5))
     搜索页菜单("综合")
     time.sleep(生成随机数(3, 5))
     搜索页阅读操作(global_start, global_timeout_sec)
     time.sleep(生成随机数(3, 5))
-    返回精选页不点击()
+    if not 返回精选页不点击():
+        return False
     time.sleep(生成随机数(3, 5))
     随机滑动视频()
     time.sleep(生成随机数(5, 10))

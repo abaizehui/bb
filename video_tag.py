@@ -1,5 +1,5 @@
-from .hid_helper import HID点击, HID输入文本, HID清空输入框
-from .ks_common import 随机滑动视频, 点击首页, 返回精选页不点击, 生成随机数, 适配点击, 适配滑动, 获取图片坐标, 点击搜索框, 搜索关键字, 搜索页菜单
+from .hid_helper import HID点击, HID输入文本, HID清空输入框, 适配点击, 适配滑动
+from .ks_common import 随机滑动视频, 点击首页, 返回精选页不点击, 生成随机数, 获取图片坐标, 点击搜索框, 搜索关键字, 搜索页菜单
 
 
 import random
@@ -47,23 +47,27 @@ def 搜索视频标签(name, run_time_sec: int, ksVersion):
     print(f"搜索视频标签启动，设定总时长:{run_time_sec}s")
     global_start = time.time()
     time.sleep(生成随机数(10, 20))
-    点击首页(ksVersion)
+    if not 点击首页(ksVersion):
+        return False
     time.sleep(生成随机数(3, 5))
     随机滑动视频()
     time.sleep(生成随机数(2, 3))
     HID清空输入框()
     HID输入文本(name, retry=2)
     time.sleep(生成随机数(2, 3))
-    点击搜索框()
+    if not 点击搜索框():
+        return False
     time.sleep(生成随机数(2, 3))
     #等待系统剪贴板弹窗完全消散
-    搜索关键字(name)
+    if not 搜索关键字(name):
+        return False
     time.sleep(生成随机数(3, 5))
     搜索页菜单("视频")
     time.sleep(生成随机数(3, 5))
     搜索页观看视频(global_start, run_time_sec)
     time.sleep(生成随机数(3, 5))
-    返回精选页不点击()
+    if not 返回精选页不点击():
+        return False
     time.sleep(生成随机数(3, 5))
     随机滑动视频()
     time.sleep(生成随机数(5, 10))

@@ -2,7 +2,7 @@
 from ascript.android.system import R
 from ascript.android.screen import FindImages
 from ascript.android.system import Device
-from .coord import 适配区域, 适配点
+from .resolution_common import 取分辨率, 适配区域, 适配点, 适配横屏点
 
 import time
 import random
@@ -157,12 +157,47 @@ def HID滑动(x1, y1, x2, y2, dur=None):
             easing_mode=easing_mode,
             easing_power=easing_power,
             report_interval=report_interval)
-        print(f"【滑动】:{x1},{y1}->{x2},{y2} dur={dur} down={down_dur} up={up_dur} mode={easing_mode} power={easing_power} interval={report_interval}")
         return True
     except Exception as e:
         print(f"【HID滑动异常】{str(e)}")
         return False
 
+
+
+def 适配点击(x, y, dur=None, 打印=True):
+    w, h = 取分辨率()
+    x2, y2 = 适配点(x, y, w, h)
+    if 打印:
+        print(f"坐标适配 分辨率{w}x{h} 参考({x},{y}) 点击({x2},{y2})")
+    if dur is None:
+        HID点击(x2, y2)
+    else:
+        HID点击(x2, y2, dur)
+
+
+def 适配滑动(x1, y1, x2, y2, dur=None):
+    w, h = 取分辨率()
+    a, b = 适配点(x1, y1, w, h)
+    c, d = 适配点(x2, y2, w, h)
+    HID滑动(a, b, c, d, dur)
+
+
+def 适配横屏点击(x, y, dur=None):
+    w, h = 取分辨率()
+    x2, y2 = 适配横屏点(x, y, w, h)
+    print(f"横屏坐标适配 分辨率{w}x{h} 参考({x},{y}) 点击({x2},{y2})")
+    if dur is None:
+        HID点击(x2, y2)
+    else:
+        HID点击(x2, y2, dur)
+
+
+def 适配横屏滑动(x1, y1, x2, y2, dur=None):
+    w, h = 取分辨率()
+    a, b = 适配横屏点(x1, y1, w, h)
+    c, d = 适配横屏点(x2, y2, w, h)
+    print(f"横屏滑动适配 分辨率{w}x{h} 参考({x1},{y1})->({x2},{y2}) 实际({a},{b})->({c},{d})")
+    HID滑动(a, b, c, d, dur)
 
 
 def HID返回():

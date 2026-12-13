@@ -6,8 +6,9 @@ from ascript.android.screen import FindImages
 
 # 导入HID硬件封装
 
-from .hid_helper import HID点击, HID输入文本, HID清空输入框
-from .ks_common import 随机滑动视频, 点击首页, 返回精选页不点击, 生成随机数, 适配横坐标, 适配顶部纵坐标, 适配点击, 适配滑动, 适配横向偏移, 获取图片坐标, 点击搜索框, 搜索关键字, 搜索页菜单
+from .hid_helper import HID点击, HID输入文本, HID清空输入框, 适配点击, 适配滑动
+from .ks_common import 随机滑动视频, 点击首页, 返回精选页不点击, 生成随机数, 获取图片坐标, 点击搜索框, 搜索关键字, 搜索页菜单
+from .resolution_common import 适配横坐标, 适配顶部纵坐标, 适配横向偏移
 
 
 
@@ -105,22 +106,26 @@ def 搜索页短剧(drama_name, global_timeout_sec, ksVersion):
     print(f"搜索页短剧标签启动，设定总运行时长:{global_timeout_sec}秒")
     global_start = time.time()
     time.sleep(生成随机数(5, 10))
-    点击首页(ksVersion)
+    if not 点击首页(ksVersion):
+        return False
     time.sleep(生成随机数(3, 5))
     随机滑动视频()
     time.sleep(生成随机数(2, 3))
     HID清空输入框()
     name = random.choice(drama_name_list(drama_name))
     HID输入文本(name)
-    点击搜索框()
+    if not 点击搜索框():
+        return False
     time.sleep(生成随机数(2, 3))
-    搜索关键字(name)
+    if not 搜索关键字(name):
+        return False
     time.sleep(生成随机数(3, 5))
     搜索页菜单("视频")
     time.sleep(生成随机数(3, 5))
     搜索页短剧操作(global_start, global_timeout_sec)
     time.sleep(生成随机数(3, 5))
-    返回精选页不点击()
+    if not 返回精选页不点击():
+        return False
     time.sleep(生成随机数(3, 5))
     随机滑动视频()
     time.sleep(生成随机数(5, 10))

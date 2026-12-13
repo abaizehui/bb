@@ -1,9 +1,10 @@
 from ascript.android.system import R
-from ascript.android.screen import Ocr
+from .ocr_common import 精准查找文字
 from ascript.android.screen import FindImages
 from ascript.android.system import Device
-from .hid_helper import HID点击, HID返回
-from .ks_common import 随机滑动视频, 点击首页, 生成随机数, 适配横坐标, 适配偏移纵坐标, 适配顶部纵坐标, 适配区域, 适配点击, 适配滑动
+from .hid_helper import HID点击, HID返回, 适配点击, 适配滑动
+from .ks_common import 随机滑动视频, 点击首页, 生成随机数
+from .resolution_common import 适配横坐标, 适配偏移纵坐标, 适配顶部纵坐标, 适配区域
 
 
 import time
@@ -260,8 +261,7 @@ def 开包购物逻辑():
 def 是否在金币页():
     print("识别金币页:已成功领取 区域:[2, 81, 591, 238]")
     try:
-        Ocr.set_engine("paddle")
-        文字 = Ocr.find("已成功领取", rect=适配区域(2, 81, 591, 238), mode=None, binary=-1, confidence=OCR_CONFIDENCE, image=None)
+        文字 = 精准查找文字("已成功领取", rect=适配区域(2, 81, 591, 238), confidence=OCR_CONFIDENCE)
     except Exception as e:
         print(f"OCR识别已成功领取异常:{e}")
         return False
@@ -305,8 +305,7 @@ def 循环识别文字(文字名, rect, 次数=5):
     for i in range(次数):
         print(f"识别{文字名} 第{i + 1}/{次数}次 区域:{rect}")
         try:
-            Ocr.set_engine("paddle")
-            res = Ocr.find(文字名, rect=rect, mode=None, binary=-1, confidence=OCR_CONFIDENCE, image=None)
+            res = 精准查找文字(文字名, rect=rect, confidence=OCR_CONFIDENCE)
         except Exception as e:
             print(f"OCR识别{文字名}异常:{e}")
             res = None
@@ -455,8 +454,7 @@ def 执行选中类别(类别, 坐标):
 def 本轮已结束():
     print("判断本轮是否结束")
     try:
-        Ocr.set_engine("paddle")
-        文字 = Ocr.find("任务中心", rect=适配区域(0, 20, 1080, 220), mode=None, binary=-1, confidence=OCR_CONFIDENCE, image=None)
+        文字 = 精准查找文字("任务中心", rect=适配区域(0, 20, 1080, 220), confidence=OCR_CONFIDENCE)
     except Exception as e:
         print(f"OCR识别任务中心异常:{e}")
         文字 = None
@@ -544,8 +542,7 @@ def 点击看广告得金币():
                 time.sleep(生成随机数(3, 5))
                 print("OCR识别任务中心 区域:[0, 20, 1080, 220]")
                 try:
-                    Ocr.set_engine("paddle")
-                    任务中心 = Ocr.find("任务中心", rect=适配区域(0, 20, 1080, 220), mode=None, binary=-1, confidence=OCR_CONFIDENCE, image=None)
+                    任务中心 = 精准查找文字("任务中心", rect=适配区域(0, 20, 1080, 220), confidence=OCR_CONFIDENCE)
                 except Exception as e:
                     print(f"OCR识别任务中心异常:{e}")
                     任务中心 = None
@@ -610,7 +607,8 @@ def 开包启动(global_name, global_timeout, ksVersion):
     print("开包启动等待")
     time.sleep(生成随机数(5, 10))
     print("点击首页")
-    点击首页(ksVersion)
+    if not 点击首页(ksVersion):
+        return False
     time.sleep(生成随机数(3, 5))
     print("首页随机滑动")
     随机滑动视频()

@@ -1,11 +1,12 @@
 # live_tag.py 搜索直播间标签
 from ascript.android.system import R
-from ascript.android.screen import Ocr
+from .ocr_common import 精准查找文字
 from ascript.android.screen import FindImages
 
 # 导入HID硬件封装
-from .hid_helper import HID点击, HID返回, HID输入文本, HID清空输入框, HID粘贴
-from .ks_common import 随机滑动视频, 点击首页, 返回精选页不点击, 生成随机数, 适配区域, 适配点击, 适配滑动, 适配横向偏移, 获取图片坐标, 点击搜索框, 搜索关键字, 搜索页菜单坐标, 搜索页菜单
+from .hid_helper import HID点击, HID返回, HID输入文本, HID清空输入框, HID粘贴, 适配点击, 适配滑动
+from .ks_common import 随机滑动视频, 点击首页, 返回精选页不点击, 生成随机数, 获取图片坐标, 点击搜索框, 搜索关键字, 搜索页菜单坐标, 搜索页菜单
+from .resolution_common import 适配区域, 适配横向偏移
 
 import random
 import time
@@ -21,8 +22,7 @@ def randomUniform(min, max):
 
 
 def 检测目标直播间(name):
-    Ocr.set_engine("paddle")
-    res = Ocr.find(name, rect=适配区域(13, 6, 710, 314), mode=None, binary=-1, confidence=OCR_CONFIDENCE_HIGH, image=None)
+    res = 精准查找文字(name, rect=适配区域(13, 6, 710, 314), confidence=OCR_CONFIDENCE_HIGH)
     return bool(res)
 
 def 连续滑动(x1, y1, x2, y2, count=3):
@@ -314,23 +314,27 @@ def 搜索直播间标签(name,run_time_sec: int, ksVersion):
     print(f"搜索直播间标签启动，设定总运行时长:{run_time_sec}秒")
     global_start = time.time()
     time.sleep(生成随机数(5, 10))
-    点击首页(ksVersion)
+    if not 点击首页(ksVersion):
+        return False
     time.sleep(生成随机数(3, 5))
     随机滑动视频()
     time.sleep(生成随机数(3, 5))
     HID清空输入框()
     HID输入文本(name)
     time.sleep(生成随机数(2, 3))
-    点击搜索框()
+    if not 点击搜索框():
+        return False
     time.sleep(生成随机数(2, 3))
-    搜索关键字(name)
+    if not 搜索关键字(name):
+        return False
     time.sleep(生成随机数(3, 5))
     搜索页菜单("直播")
     time.sleep(生成随机数(3, 5))
     # 把全局时间上下文传入
     搜索页观看直播(name, global_start, run_time_sec)
     time.sleep(生成随机数(3, 5))
-    返回精选页不点击()
+    if not 返回精选页不点击():
+        return False
     time.sleep(生成随机数(3, 5))
     随机滑动视频()
     time.sleep(生成随机数(5, 10))

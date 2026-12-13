@@ -1,10 +1,10 @@
 # recommend_video.py 推荐页刷视频标签【独立完整脚本】
 from ascript.android.system import R
 from ascript.android.system import Device
-from ascript.android.screen import Ocr
+from .ocr_common import 精准查找文字
 from ascript.android.screen import FindImages
-from .hid_helper import HID点击, HID输入文本
-from .ks_common import 点击首页, 随机滑动视频, 返回精选页不点击, 生成随机数, 适配点击, 适配滑动, 获取图片坐标, 检测推荐页弹窗
+from .hid_helper import HID点击, HID输入文本, 适配点击, 适配滑动
+from .ks_common import 点击首页, 随机滑动视频, 返回精选页不点击, 生成随机数, 获取图片坐标
 
 from .live_tag import 直播间点赞, 直播间评论, 直播间小手柄, 检测直播间弹窗并关闭, 检测是否在直播间
 import random
@@ -97,8 +97,7 @@ def 检测标签(name):
     h = disp.heightPixels
     rect = [int(w * 0.0), int(h * 0.68), int(w * 0.98), int(h * 0.95)]
     try:
-        Ocr.set_engine("paddle")
-        res = Ocr.find(name, rect=rect, mode=None, binary=-1, confidence=OCR_CONFIDENCE_HIGH, image=None)
+        res = 精准查找文字(name, rect=rect, confidence=OCR_CONFIDENCE_HIGH)
     except Exception as e:
         print(f"OCR检测标签异常 {name}, err:{e}")
         return False
@@ -163,7 +162,8 @@ def 推荐页观看直播(name):
 
     if not target_found:
         print(f"非目标直播间直接返回")
-        返回精选页不点击()
+        if not 返回精选页不点击():
+            return False
         time.sleep(生成随机数(2,3))
         return
 
@@ -171,7 +171,8 @@ def 推荐页观看直播(name):
     for i in range(生成随机数(2,3)):
         #检测是否误进直播间
         if not 检测是否在直播间():
-            返回精选页不点击()
+            if not 返回精选页不点击():
+                return False
             return
         time.sleep(生成随机数(60,100))
         检测直播间弹窗并关闭()
@@ -191,7 +192,8 @@ def 推荐页观看直播(name):
         检测直播间弹窗并关闭()
         print(f"---直播间循环操作：{i+1}次---")
     print("直播间完成活跃")
-    返回精选页不点击()
+    if not 返回精选页不点击():
+        return False
     print("推荐页观看直播间结束")
     
 
@@ -200,18 +202,19 @@ def 推荐页观看视频(name, global_start_ts, global_timeout_sec):
         if time.time() - global_start_ts >= global_timeout_sec:
             print(f"已到达设定总时长 {global_timeout_sec}s，退出推荐页刷视频")
             break
-        检测推荐页弹窗()
         zhibojian = 检测目标直播间(name)
         if zhibojian:
             print("---观看推荐页直播间---")
             time.sleep(生成随机数(5,10))
             适配点击(生成随机数(200, 800), 生成随机数(800, 1400))
             time.sleep(生成随机数(3,5))
-            推荐页观看直播(name)
+            if 推荐页观看直播(name) is False:
+                return False
         else:
             #检测是否误进直播间
             if 检测是否在直播间():
-                返回精选页不点击()
+                if not 返回精选页不点击():
+                    return False
             else:
                 print("---观看推荐页视频---")
                 if not 视频完播(name):
@@ -234,11 +237,14 @@ def 刷推荐页视频(name, run_time_sec: int, ksVersion):
     #开始时间
     global_start = time.time()
     time.sleep(生成随机数(10, 20))
-    点击首页(ksVersion)
+    if not 点击首页(ksVersion):
+        return False
     time.sleep(生成随机数(3, 5))
-    推荐页观看视频(name, global_start, run_time_sec)
+    if 推荐页观看视频(name, global_start, run_time_sec) is False:
+        return False
     time.sleep(生成随机数(3, 5))
-    返回精选页不点击()
+    if not 返回精选页不点击():
+        return False
     time.sleep(生成随机数(3, 5))
     随机滑动视频()
     time.sleep(生成随机数(5, 10))

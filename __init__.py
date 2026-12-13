@@ -3,10 +3,13 @@ from ascript.android.ui import WebWindow
 from ascript.android.system import Device
 from ascript.android.system import R
 from .business_run import 执行业务流程
-from .hid_helper import 设置连接模式
+from .hid_helper import HID输入文本, 设置连接模式
+from .ocr_common import 初始化OCR
 
 import json
 import threading
+
+初始化OCR()
 
 g_flow_lock = threading.Lock()
 
@@ -42,4 +45,3 @@ w = WebWindow(R.ui('form.html'), tunnel=tunnel)
 w.size(w_px, h_px)   # 传入int像素
 w.mode(-1)
 w.show()
-

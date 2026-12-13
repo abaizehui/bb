@@ -1,7 +1,7 @@
 from ascript.android.screen import FindImages, Ocr
 from ascript.android.system import KeyValue, R
-from .hid_helper import HID点击, HID输入文本, HID粘贴, HID清空输入框
-from .ks_common import 适配横屏区域, 适配横屏点击, 适配横屏滑动
+from .hid_helper import HID点击, HID输入文本, HID粘贴, HID清空输入框, 适配横屏点击, 适配横屏滑动
+from .resolution_common import 适配横屏区域
 
 import time
 

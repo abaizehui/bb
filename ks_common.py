@@ -1,16 +1,16 @@
+from ascript.android.node import Selector
 from ascript.android.system import R
-from ascript.android.screen import Ocr
+from .ocr_common import 精准查找文字
 from ascript.android.system import Device
 from ascript.android.screen import FindImages
 # 导入HID硬件封装
-from .hid_helper import HID点击, HID滑动, HID返回, HID输入文本, HID粘贴, HID清空输入框
-from .coord import 适配横坐标, 适配偏移纵坐标, 适配底部纵坐标, 适配顶部纵坐标, 取分辨率, 适配点, 适配区域, 适配横向偏移, 适配纵向偏移, 适配横屏点, 适配横屏区域
+from .hid_helper import HID点击, HID滑动, HID返回, HID输入文本, HID粘贴, HID清空输入框, 适配滑动
+from .resolution_common import 适配横坐标, 适配底部纵坐标, 适配顶部纵坐标, 适配区域
 import random
 import time
 
 MAX_BACK_RETURN_PAGE = 5
 MAX_SLIDE_MENU = 5
-OCR_CONFIDENCE = 0.7
 IMG_CONFIDENCE = 0.8
 
 
@@ -18,81 +18,41 @@ def 生成随机数(min_val, max_val):
     return round(random.randint(min_val, max_val), 2)
 
 
-def 适配点击(x, y, dur=None, 打印=True):
-    w, h = 取分辨率()
-    x2, y2 = 适配点(x, y, w, h)
-    if 打印:
-        print(f"坐标适配 分辨率{w}x{h} 参考({x},{y}) 点击({x2},{y2})")
-    if dur is None:
-        HID点击(x2, y2)
-    else:
-        HID点击(x2, y2, dur)
-
-
-def 适配滑动(x1, y1, x2, y2, dur=None):
-    w, h = 取分辨率()
-    a, b = 适配点(x1, y1, w, h)
-    c, d = 适配点(x2, y2, w, h)
-    print(f"滑动适配 分辨率{w}x{h} 参考({x1},{y1})->({x2},{y2}) 实际({a},{b})->({c},{d})")
-    HID滑动(a, b, c, d, dur)
-
-
-def 适配横屏点击(x, y, dur=None):
-    w, h = 取分辨率()
-    x2, y2 = 适配横屏点(x, y, w, h)
-    print(f"横屏坐标适配 分辨率{w}x{h} 参考({x},{y}) 点击({x2},{y2})")
-    if dur is None:
-        HID点击(x2, y2)
-    else:
-        HID点击(x2, y2, dur)
-
-
-def 适配横屏滑动(x1, y1, x2, y2, dur=None):
-    w, h = 取分辨率()
-    a, b = 适配横屏点(x1, y1, w, h)
-    c, d = 适配横屏点(x2, y2, w, h)
-    print(f"横屏滑动适配 分辨率{w}x{h} 参考({x1},{y1})->({x2},{y2}) 实际({a},{b})->({c},{d})")
-    HID滑动(a, b, c, d, dur)
-
 def 获取图片坐标(name, scale_range=None):
     res = FindImages.find_template(R.img(name), scale_range=scale_range, confidence=IMG_CONFIDENCE)
     print(f"获取图片坐标--名字：{name}--坐标：{res}")
     return res
 
 def 点击搜索框():
-    disp = Device.display()
-    w = disp.widthPixels
-    h = disp.heightPixels
-
-    中心x = 适配横坐标(985, w)
-    中心y = 适配顶部纵坐标(129, h)
-    x = 生成随机数(中心x - 4, 中心x + 4)
-    y = 生成随机数(中心y - 4, 中心y + 4)
-    print(f"---点击搜索框--- 分辨率{w}x{h} 坐标({x},{y})")
-    time.sleep(生成随机数(1, 2))
-    HID点击(x, y)
-    time.sleep(生成随机数(3, 5))
-    return True
+    搜索框ID = "nasa_slide_shoot_refresh_view"
+    print(f"[搜索框] 用 HID 节点查找 ID={搜索框ID}，最多等待 8 秒")
+    截止时间 = time.monotonic() + 8
+    while time.monotonic() < 截止时间:
+        节点列表 = Selector(6).id(f"^{搜索框ID}$").find_all() or []
+        候选 = [节点 for 节点 in 节点列表 if 节点.visible and 节点.enabled]
+        if len(候选) == 1 and time.monotonic() < 截止时间:
+            区域 = 候选[0].rect
+            x, y = 区域.centerX(), 区域.centerY()
+            print(f"[搜索框] 唯一命中，HID 点击坐标=({x}, {y})")
+            if not HID点击(x, y):
+                print("[搜索框] HID 点击失败")
+                return False
+            time.sleep(生成随机数(3, 5))
+            return True
+        time.sleep(0.4)
+    print(f"[搜索框] 未确认唯一可见节点，停止搜索：{搜索框ID}")
+    return False
 
 
 def 检测推荐页弹窗():
-    for _ in range(3):
-        time.sleep(生成随机数(2, 2))
-        tankuang = 获取图片坐标("推荐页弹窗关闭按钮.png")
-        if tankuang:
-            print(f"关闭弹窗")
-            HID点击(tankuang["center_x"], tankuang["center_y"])
-            return True
-        tankuang1 = 获取图片坐标("推荐页弹窗关闭按钮1.png")
-        if tankuang1:
-            print(f"关闭弹窗")
-            HID点击(tankuang1["center_x"], tankuang1["center_y"])
-            return True
-        tankuang2 = 获取图片坐标("推荐页弹窗关闭按钮2.png")
-        if tankuang2:
-            print(f"关闭弹窗")
-            HID点击(tankuang2["center_x"], tankuang2["center_y"])
-            return True
+    """依次检查三种关闭按钮模板，每种只查一次。"""
+    for 图片 in ("推荐页弹窗关闭按钮.png", "推荐页弹窗关闭按钮1.png", "推荐页弹窗关闭按钮2.png"):
+        time.sleep(生成随机数(1, 2))
+        坐标 = 获取图片坐标(图片)
+        if 坐标:
+            x, y = 坐标["center_x"], 坐标["center_y"]
+            print(f"关闭推荐页弹窗：{图片}，坐标=({x}, {y})")
+            return HID点击(x, y)
     return False
 
 
@@ -111,7 +71,8 @@ def 搜索关键字(name):
             HID清空输入框()
             HID输入文本(name)
             time.sleep(生成随机数(2, 3))
-            点击搜索框()
+            if not 点击搜索框():
+                return False
         time.sleep(生成随机数(1, 2))
         HID粘贴()
         time.sleep(生成随机数(1, 2))
@@ -132,8 +93,7 @@ def 搜索关键字(name):
 
 
 def 搜索页菜单坐标(name):
-    Ocr.set_engine("paddle")
-    return Ocr.find(name, rect=适配区域(1, 162, 1020, 378), mode=None, binary=-1, confidence=OCR_CONFIDENCE, image=None)
+    return 精准查找文字(name, rect=适配区域(1, 162, 1020, 378), confidence=0.9)
 
 def 搜索页菜单(name):
     result = 搜索页菜单坐标(name)
@@ -158,7 +118,8 @@ def 搜索页菜单(name):
 def 随机滑动视频():
     count = 生成随机数(3,5)
     for _ in range(count):
-        time.sleep(生成随机数(5, 10))
+        time.sleep(生成随机数(3, 5))
+        检测推荐页弹窗()
         适配滑动(500 + 生成随机数(-8, 8), 1500 + 生成随机数(-8, 8), 600 + 生成随机数(-8, 8), 700 + 生成随机数(-8, 8), 生成随机数(800, 1000))
 
 
@@ -166,7 +127,6 @@ def 点击首页(版本):
     disp = Device.display()
     w = disp.widthPixels
     h = disp.heightPixels
-    Ocr.set_engine("paddle")
     # 参考屏 1080x2400。正版点精选，极速版点首页
     shouye_rect = [
             适配横坐标(0, w),
@@ -175,44 +135,72 @@ def 点击首页(版本):
             适配底部纵坐标(2383, h),
         ]
     检测推荐页弹窗()
-    if 版本 == "极速版":
-        shouye = Ocr.find("首页", rect=shouye_rect, mode=None, binary=-1, confidence=OCR_CONFIDENCE, image=None)
-        time.sleep(生成随机数(1, 2))
-        if shouye:
-            print("点击首页")
-            HID点击(shouye["center_x"], shouye["center_y"])
-            time.sleep(生成随机数(1, 2))
-        
-    else:
-        jingxuan = Ocr.find("精选", rect=shouye_rect, mode=None, binary=-1, confidence=OCR_CONFIDENCE, image=None)
-        time.sleep(生成随机数(1, 2))
-        if jingxuan:
-            print("点击精选页")
-            HID点击(jingxuan["center_x"], jingxuan["center_y"])
-            time.sleep(生成随机数(1, 2))
-    return True
+    目标 = "首页" if 版本 == "极速版" else "精选"
+    滑动x = w // 2
+    起点y, 终点y = round(h * 0.78), round(h * 0.40)
+    print(f"[点击首页] {版本}，目标「{目标}」，先上滑一次：({滑动x}, {起点y}) → ({滑动x}, {终点y})")
+    if not HID滑动(滑动x, 起点y, 滑动x, 终点y):
+        print("[点击首页] 上滑失败，停止当前步骤")
+        return False
+    time.sleep(0.8)
 
-
-def 返回精选页不点击():
-    back_cnt = 0
-    while back_cnt < MAX_BACK_RETURN_PAGE:
-        jingxuanye = FindImages.find_template(R.img("正版精选页.png"),rect=适配区域(0, 2157, 1067, 2400), scale_range=[0.8, 1.2], confidence=IMG_CONFIDENCE)
-        if jingxuanye:
-            print(f"返回到精选页坐标:{jingxuanye}")
-            return True
-
-        shouye = FindImages.find_template(R.img("极速版首页.png"),rect=适配区域(0, 2157, 1067, 2400), scale_range=[0.8, 1.2], confidence=IMG_CONFIDENCE)
-        if shouye:
+    左, 上, 右, 下 = shouye_rect
+    print(f"[点击首页] 开始查找「{目标}」，底栏区域={shouye_rect}，最多等待15秒")
+    上次命中 = None
+    截止时间 = time.monotonic() + 15
+    while time.monotonic() < 截止时间:
+        节点列表 = Selector(6).desc(f"^{目标}$").clickable(True).find_all() or []
+        坐标列表 = []
+        for 节点 in 节点列表:
+            if 节点.desc == 目标 and 节点.visible and 节点.enabled:
+                x, y = 节点.rect.centerX(), 节点.rect.centerY()
+                if 左 <= x < 右 and 上 <= y < 下:
+                    坐标列表.append((x, y))
+        命中 = (len(节点列表), tuple(坐标列表))
+        if 命中 != 上次命中:
+            print(f"[点击首页] 「{目标}」节点命中 {命中[0]} 个，底栏有效坐标={坐标列表}")
+            上次命中 = 命中
+        if len(坐标列表) == 1 and time.monotonic() < 截止时间:
+            x, y = 坐标列表[0]
+            print(f"HID 节点点击{目标}：({x}, {y})")
+            if not HID点击(x, y):
+                print(f"[点击首页] 「{目标}」点击失败")
+                return False
+            print(f"[点击首页] 已发送「{目标}」点击：({x}, {y})")
             time.sleep(生成随机数(1, 2))
             return True
-        shouye1 = FindImages.find_template(R.img("极速版首页1.png"),rect=适配区域(0, 2157, 1067, 2400), scale_range=[0.8, 1.2], confidence=IMG_CONFIDENCE)
-        if shouye1:
-            return True
-        print(f"返回精选页：第{back_cnt + 1}/{MAX_BACK_RETURN_PAGE}次未识别到底部精选，按返回")
-        HID返回()
-        back_cnt += 1
-        time.sleep(生成随机数(2, 3))
-    print(f"返回精选页：回退{MAX_BACK_RETURN_PAGE}次仍然失败，页面异常")
+        time.sleep(0.4)
+    print(f"HID 节点等待超时：未在底栏确认唯一的「{目标}」")
     return False
 
 
+def 返回精选页不点击():
+    """通过 HID 节点确认推荐页底栏，未确认时最多按五次返回。"""
+    显示 = Device.display()
+    底栏右 = 适配横坐标(540, 显示.widthPixels)
+    底栏上 = 适配底部纵坐标(2183, 显示.heightPixels)
+    底栏下 = 适配底部纵坐标(2383, 显示.heightPixels)
+    for 已回退 in range(MAX_BACK_RETURN_PAGE + 1):
+        底栏节点 = {"精选": [], "首页": []}
+        节点列表 = Selector(6).desc("^(精选|首页)$").clickable(True).find_all() or []
+        for 节点 in 节点列表:
+            if 节点.desc in 底栏节点 and 节点.visible and 节点.enabled:
+                x, y = 节点.rect.centerX(), 节点.rect.centerY()
+                if 0 <= x < 底栏右 and 底栏上 <= y < 底栏下:
+                    底栏节点[节点.desc].append((x, y))
+
+        for 名称, 坐标列表 in 底栏节点.items():
+            if len(坐标列表) == 1:
+                print(f"[返回推荐页] 已确认底栏「{名称}」，坐标={坐标列表[0]}，回退次数={已回退}")
+                return True
+
+        if 已回退 == MAX_BACK_RETURN_PAGE:
+            break
+        print(f"[返回推荐页] 底栏尚未确认，按返回 {已回退 + 1}/{MAX_BACK_RETURN_PAGE}")
+        if not HID返回():
+            print("[返回推荐页] HID 返回失败")
+            return False
+        time.sleep(生成随机数(2, 3))
+
+    print(f"[返回推荐页] 已按返回 {MAX_BACK_RETURN_PAGE} 次，仍无法确认底栏")
+    return False
