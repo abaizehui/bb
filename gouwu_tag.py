@@ -2,13 +2,13 @@ from ascript.android.node import Selector
 from ascript.android.system import R
 from .ocr_common import 普通查找文字, 精准查找文字
 from ascript.android.system import Device
-from ascript.android.screen import FindImages
+from ascript.android.screen import FindImages, Ocr
 
 # 导入HID硬件封装
 
 from .hid_helper import HID点击, HID返回, HID输入文本, HID清空输入框, HID粘贴, 适配点击, 适配滑动
 from .live_tag import 检测直播间弹窗并关闭
-from .ks_common import 点击首页, 返回精选页不点击, 生成随机数, 获取图片坐标, 点击搜索框, 搜索关键字, 搜索页菜单
+from .ks_common import 点击首页, 返回精选页不点击, 生成随机数, 点击搜索框, 搜索关键字, 搜索页菜单
 from .resolution_common import 适配横坐标, 适配偏移纵坐标, 适配顶部纵坐标, 适配区域, 适配横向偏移, 适配纵向偏移
 
 import random
@@ -23,34 +23,36 @@ def randomUniform(min, max):
 
 
 def 检测分享弹窗():
-    fenxiang = 获取图片坐标("分享给朋友.png")
-    if fenxiang:
-        print(f"关闭弹窗")
-        适配点击(生成随机数(250, 800), 生成随机数(400, 800))
-        time.sleep(生成随机数(1, 2))
+    弹窗文字 = ("分享给朋友", "自动上滑", "更多播放设置")
+    结果列表 = Ocr.paddleocr(pattern="|".join(弹窗文字), confidence=0.8) or []
+    命中文字 = next((结果.text.strip() for 结果 in 结果列表 if 结果.text.strip() in 弹窗文字), None)
+    if 命中文字 is None:
         return
 
-    shanghua = 获取图片坐标("自动上滑.png")
-    if shanghua:
-        print(f"关闭弹窗")
-        适配点击(生成随机数(250, 800), 生成随机数(400, 800))
-        time.sleep(生成随机数(1, 2))
-        return
-
-    shezhi = 获取图片坐标("更多播放设置.png")
-    if shezhi:
-        print(f"关闭弹窗")
-        适配点击(生成随机数(250, 800), 生成随机数(400, 800))
-        time.sleep(生成随机数(1, 2))
-        return
+    print(f"关闭弹窗：{命中文字}")
+    适配点击(生成随机数(250, 800), 生成随机数(400, 800))
+    time.sleep(生成随机数(1, 2))
 
 
 def 检测直播间礼物盒(未命中返回=True):
-    节点列表 = Selector(6).id("^live_gift$").find_all() or []
-    if any(节点.visible for 节点 in 节点列表):
+    目标ID = "live_gift"
+    开始时间 = time.monotonic()
+    节点列表 = Selector(6).id(f"^{目标ID}$").find_all() or []
+    精确节点 = [节点 for 节点 in 节点列表 if 节点.id == 目标ID]
+    可见节点 = [节点 for 节点 in 精确节点 if 节点.visible]
+    耗时 = time.monotonic() - 开始时间
+    print(
+        f"[礼物盒] mode=6 ID={目标ID}，查到={len(节点列表)}，"
+        f"精确匹配={len(精确节点)}，可见={len(可见节点)}，耗时={耗时:.2f}秒"
+    )
+    if 可见节点:
         return True
+
     if 未命中返回:
+        print("[礼物盒] 未找到可见的 live_gift，按返回键")
         HID返回()
+    else:
+        print("[礼物盒] 未找到可见的 live_gift")
     return False
 
 
@@ -65,19 +67,6 @@ def 检测标签(name):
         print(f"OCR检测标签异常 {name}, err:{e}")
         return False
     return bool(res)
-
-
-def 返回视频页():
-    wait_cnt = 0
-    if wait_cnt > 5:
-        time.sleep(生成随机数(1, 1))
-        pinglun = 普通查找文字("首页", rect=适配区域(0, 2194, 1069, 2395),
-                           confidence=OCR_CONFIDENCE_HIGH)
-        if pinglun:
-            print("---退出直播间---")
-            return
-        HID返回()
-        wait_cnt += 1
 
 
 def 随机滑动视频():
@@ -135,7 +124,7 @@ def 直播间评论():
             return False
         time.sleep(1)
 
-    发送 = 精准查找文字("发送", rect=适配区域(787,1007,1077,2357), timeout=6, confidence=0.9)
+    发送 = 精准查找文字("发送", rect=适配区域(734,1007,1077,2400), timeout=6, confidence=0.9)
     if 发送 is None:
         print("直播间评论：未确认发送按钮，跳过发送")
         return False
@@ -204,10 +193,18 @@ def 打开小黄车():
 
     time.sleep(生成随机数(10, 15))
     操作小黄车()
-    检测直播间礼物盒()
-    for _ in range(3):
+    礼物盒区域 = 适配区域(596, 2196, 1080, 2383)
+    for 次数 in range(1, 4):
         time.sleep(生成随机数(1, 2))
-        检测直播间礼物盒()
+        命中 = any(
+            FindImages.find_template(R.img(图片), rect=礼物盒区域, confidence=0.7)
+            for 图片 in ("直播间礼物盒.png", "直播间礼物盒1.png")
+        )
+        if 命中:
+            print(f"[小黄车] 第 {次数} 次复查命中礼物盒图片")
+        else:
+            print(f"[小黄车] 第 {次数} 次复查未找到礼物盒图片，按返回键")
+            HID返回()
 
 
 def 操作小黄车():
@@ -220,6 +217,7 @@ def 操作小黄车():
         随机滑动视频()
         随机滑动视频()
         time.sleep(生成随机数(5, 8))
+        HID返回()
         return
 
     shangpin2 = FindImages.find_template(R.img("购物车商品2.png"), rect=适配区域(10, 900, 150, 2200), confidence=0.7)
@@ -231,6 +229,7 @@ def 操作小黄车():
         随机滑动视频()
         随机滑动视频()
         time.sleep(生成随机数(5, 8))
+        HID返回()
         return
 
     shangpin3 = FindImages.find_template(R.img("购物车商品3.png"), rect=适配区域(10, 900, 150, 2200), confidence=0.7)
@@ -242,6 +241,7 @@ def 操作小黄车():
         随机滑动视频()
         随机滑动视频()
         time.sleep(生成随机数(5, 8))
+        HID返回()
         return
 
 
@@ -296,7 +296,18 @@ def 搜索页购物操作(global_start_ts, global_timeout_sec):
             HID点击(qianghaowu["center_x"], qianghaowu["center_y"])
             购物直播间操作()
             time.sleep(生成随机数(3, 5))
-            返回视频页()
+            for 次数 in range(5):
+                if 检测直播间礼物盒(未命中返回=False):
+                    print("[搜索购物] 确认直播间礼物盒，按返回键")
+                    if not HID返回():
+                        return False
+                    time.sleep(1)
+                    break
+                if 次数 < 4:
+                    time.sleep(1)
+            else:
+                print("[搜索购物] 连续检测 5 次未确认直播间礼物盒")
+                return False
 
         适配滑动(400 + 生成随机数(-8, 8), 2000 + 生成随机数(-8, 8), 500 + 生成随机数(-8, 8), 700 + 生成随机数(-8, 8),
                 生成随机数(800, 1000))
@@ -354,78 +365,55 @@ def 推荐页观看购物视频(name, global_start_ts, global_timeout_sec):
 
 
 def 目标购物直播间(name):
-    disp = Device.display()
-    w = disp.widthPixels
-    h = disp.heightPixels
-    tag_set = drama_name_list(name)
-    for tag in tag_set:
+    for tag in drama_name_list(name):
         if 检测标签(tag):
             print(f"识别到直播间标签:{tag}")
-            qianghaowu = 检测抢好物坐标()
-            if qianghaowu:
-                time.sleep(生成随机数(1, 2))
-                HID点击(qianghaowu["center_x"], qianghaowu["center_y"])
-                print(f"观看推荐页购物直播间:{tag}")
-                购物直播间操作()
-                return True
-            faquan = 普通查找文字("直播发券", rect=适配区域(843, 893, 1080, 1339), confidence=0.9)
-            if faquan:
-                time.sleep(生成随机数(1, 2))
-                偏移y = 生成随机数(适配偏移纵坐标(100, h), 适配偏移纵坐标(110, h))
-                print(f"点击发券:({faquan.center_x},{faquan.center_y + 偏移y}) 分辨率{w}x{h}")
-                HID点击(faquan.center_x, faquan.center_y + 偏移y)
-                print(f"观看推荐页购物直播间:{tag}")
-                购物直播间操作()
-                return True
-            choujiang = 普通查找文字("直播抽奖", rect=适配区域(843, 893, 1080, 1339), confidence=0.9)
-            if choujiang:
-                time.sleep(生成随机数(1, 2))
-                偏移y = 生成随机数(适配偏移纵坐标(100, h), 适配偏移纵坐标(110, h))
-                print(f"点击抽奖:({choujiang.center_x},{choujiang.center_y + 偏移y}) 分辨率{w}x{h}")
-                HID点击(choujiang.center_x, choujiang.center_y + 偏移y)
-                print(f"观看推荐页购物直播间:{tag}")
-                购物直播间操作()
-                return True
+            break
+    else:
+        return False
 
-            dachu = 普通查找文字("双11大促", rect=适配区域(843, 893, 1080, 1339), confidence=0.9)
-            if dachu:
-                time.sleep(生成随机数(1, 2))
-                偏移y = 生成随机数(适配偏移纵坐标(100, h), 适配偏移纵坐标(110, h))
-                print(f"点击大促:({dachu.center_x},{dachu.center_y + 偏移y}) 分辨率{w}x{h}")
-                HID点击(dachu.center_x, dachu.center_y + 偏移y)
-                print(f"观看推荐页购物直播间:{tag}")
-                购物直播间操作()
-                return True
+    显示 = Device.display()
+    促销区域 = (843, 893, 1080, 1339)
+    店铺区域 = (0, 1500, 391, 1842)
+    入口配置 = (
+        ("抢好物", None, False),
+        ("直播发券", 促销区域, True),
+        ("直播抽奖", 促销区域, True),
+        ("双11大促", 促销区域, True),
+        ("直播卖货", (2, 1560, 261, 1930), False),
+        ("点击进入直播间", (203, 1384, 927, 1697), False),
+        ("旗舰店卖货", 店铺区域, False),
+        ("品牌店卖货", 店铺区域, False),
+    )
+    文本正则 = "^(" + "|".join(名称 for 名称, _, _ in 入口配置) + ")$"
+    节点列表 = Selector(6).text(文本正则).find_all() or []
+    for 名称, 参考区域, 向下偏移 in 入口配置:
+        if 参考区域 is None:
+            左, 上, 右, 下 = 0, 0, 显示.widthPixels, 显示.heightPixels
+        else:
+            左, 上, 右, 下 = 适配区域(*参考区域, w=显示.widthPixels, h=显示.heightPixels)
+        坐标列表 = []
+        for 节点 in 节点列表:
+            if 节点.text == 名称 and 节点.visible and 节点.enabled:
+                x, y = 节点.rect.centerX(), 节点.rect.centerY()
+                if 左 <= x < 右 and 上 <= y < 下:
+                    坐标列表.append((x, y))
+        if len(坐标列表) != 1:
+            continue
 
-            zhibomaihuo = 普通查找文字("直播卖货", rect=适配区域(2,1560,261,1930), confidence=0.9)
-            if zhibomaihuo:
-                time.sleep(生成随机数(1, 2))
-                HID点击(zhibomaihuo.center_x, zhibomaihuo.center_y)
-                print(f"观看推荐页购物直播间:{tag}")
-                购物直播间操作()
-                return True
+        x, y = 坐标列表[0]
+        if 向下偏移:
+            y += 生成随机数(适配偏移纵坐标(100, 显示.heightPixels), 适配偏移纵坐标(110, 显示.heightPixels))
+        time.sleep(生成随机数(1, 2))
+        print(f"[购物直播入口] 唯一命中「{名称}」，HID 点击坐标=({x}, {y})")
+        if not HID点击(x, y):
+            print(f"[购物直播入口] 「{名称}」点击失败")
+            return False
+        print(f"观看推荐页购物直播间:{tag}")
+        购物直播间操作()
+        return True
 
-            zhibojian = 普通查找文字("点击进入直播间", rect=适配区域(203, 1384, 927, 1697), confidence=0.9)
-            if zhibojian:
-                time.sleep(生成随机数(1, 2))
-                HID点击(zhibojian.center_x, zhibojian.center_y)
-                print(f"观看推荐页购物直播间:{tag}")
-                购物直播间操作()
-                return True
-            maihuo = 普通查找文字("旗舰店卖货", rect=适配区域(0, 1500, 391, 1842), confidence=0.9)
-            if maihuo:
-                time.sleep(生成随机数(1, 2))
-                HID点击(maihuo.center_x, maihuo.center_y)
-                print(f"观看推荐页购物直播间:{tag}")
-                购物直播间操作()
-                return True
-            maihuo1 = 普通查找文字("品牌店卖货", rect=适配区域(0, 1500, 391, 1842), confidence=0.9)
-            if maihuo1:
-                time.sleep(生成随机数(1, 2))
-                HID点击(maihuo1.center_x, maihuo1.center_y)
-                print(f"观看推荐页购物直播间:{tag}")
-                购物直播间操作()
-                return True
+    print(f"[购物直播入口] 未找到唯一可用的入口，文本节点数={len(节点列表)}")
     return False
 
 
